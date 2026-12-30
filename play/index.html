@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7c1512">
+<title>Play me in ChessFury</title>
+<meta name="description" content="Open the link on your phone to start the game with your friend.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ChessFury">
+<meta property="og:title" content="Play me in ChessFury">
+<meta property="og:description" content="Open the link on your phone to start the game with your friend.">
+<meta property="og:image" content="https://ericarman.github.io/chessfury/play/icon.jpg">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<style>
+:root{color-scheme:dark;--bg:#1a0709;--ink:#f3e7dc;--soft:#c9aea4;--line:#4a1c1e;--hot:#ff7a4a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:linear-gradient(#7c1512,#1a0709 46%) no-repeat #1a0709;color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{flex:1;width:100%;max-width:440px;margin:auto;padding:calc(36px + env(safe-area-inset-top)) 24px 24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+img{width:104px;height:104px;border-radius:23px;margin:0 auto 24px;display:block;box-shadow:0 10px 30px #0008}
+h1{font:700 clamp(32px,9vw,40px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 10px;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.soft{color:var(--soft)}
+.code{margin:28px 0 20px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#0004}
+.code span{display:block;color:var(--soft);font-size:15px}
+.code strong{font:700 38px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.button{display:block;padding:16px 20px;border-radius:16px;font-weight:650;font-size:19px;text-decoration:none;background:var(--hot);color:#1a0709}
+.button.quiet{background:none;border:1.5px solid var(--hot);color:var(--hot)}
+.button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+section{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+section .button{margin:14px 0}
+a{color:var(--hot)}
+footer{padding:12px 24px calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:28px;font-size:15px}
+footer a{color:var(--soft);padding:8px 0}
+</style>
+</head>
+<body>
+<main>
+<img src="icon.jpg" alt="" width="104" height="104">
+<h1 id="title">Play me in ChessFury</h1>
+<p class="soft" id="lead">The 3D chess game where every capture is a fight.</p>
+<div class="code" id="box" hidden><span>Your friend's code</span><strong id="code"></strong></div>
+<a class="button" id="open" hidden>Open ChessFury</a>
+<section id="get" hidden>
+<p id="have">Not on your phone yet?</p>
+<a class="button quiet" id="store" hidden></a>
+<p class="soft" id="then"></p>
+</section>
+<section id="hand" hidden>
+<p class="soft">You can also type the code. Open ChessFury, go to Friends and tap Enter a code.</p>
+</section>
+<noscript><p>Open ChessFury on your phone, go to Friends, tap Enter a code and type the last six letters and digits of this link.</p></noscript>
+</main>
+<footer><a href="../#support">Support</a><a href="../#privacy">Privacy policy</a></footer>
+<script>
+const appStore = "", googlePlay = "";
+const android = /Android/i.test(navigator.userAgent);
+const iphone = !android && (/iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const at = id => document.getElementById(id);
+const show = (id, on) => at(id).hidden = !on;
+
+function read() {
+  const typed = (location.hash.slice(1).match(/^[a-z0-9]*/i)[0]).toUpperCase().replace(/[2568]/g, c => "ZSGB"["2568".indexOf(c)]);
+  return /^[BCDFGHJKMNPQRSTVWXYZ3479]{6}$/.test(typed) ? typed : null;
+}
+
+function link(code) {
+  if (!android) return "chessfury://join/" + code;
+  const otherwise = googlePlay || location.origin + location.pathname + "?missing#" + code;
+  return `intent://join/${code}#Intent;scheme=chessfury;package=com.ericarman.chessfury;S.browser_fallback_url=${encodeURIComponent(otherwise)};end`;
+}
+
+function fill() {
+  const code = read(), phone = android || iphone, store = android ? googlePlay : appStore, name = android ? "Google Play" : "the App Store";
+  const missing = android && location.search === "?missing";
+  at("title").textContent = code ? "Play me in ChessFury" : "This link has no code";
+  at("lead").textContent = !code ? "Ask your friend to send the invitation again." : phone ? "The 3D chess game where every capture is a fight." : "Open this link on your phone to start the game.";
+  show("box", code);
+  if (code) at("code").textContent = code.slice(0, 3) + " " + code.slice(3);
+  show("open", code && phone);
+  if (code) at("open").href = link(code);
+  show("get", phone);
+  at("have").textContent = missing ? "ChessFury is not on this phone." : "Not on your phone yet?";
+  show("store", store);
+  at("store").textContent = (android ? "Get it on " : "Get it in ") + name;
+  if (store) at("store").href = store;
+  at("then").textContent = store ? code ? "Then come back and tap your friend's link again." : "" : `ChessFury is not ${android ? "on" : "in"} ${name} yet.`;
+  show("hand", code);
+}
+
+addEventListener("hashchange", fill);
+fill();
+</script>
+</body>
+</html>
