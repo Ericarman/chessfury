@@ -94,6 +94,9 @@ function fill() {
   show("hand", code);
 }
 
+at("open").onclick = () => {
+  if (iphone) at("have").textContent = "If Safari calls the address invalid, ChessFury is not on this phone yet.";
+};
 addEventListener("hashchange", fill);
 fill();
 </script>
